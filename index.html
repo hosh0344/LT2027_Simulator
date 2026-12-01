@@ -179,7 +179,7 @@ function control(r){const cfg=r.cfg,e=readSensors(r);
   for(let k=0;k<CT/DT;k++){r.vl+=(r.cl/255*vm-r.vl)*DT/TAU;r.vr+=(r.cr/255*vm-r.vr)*DT/TAU;const v=(r.vl+r.vr)/2,w=(r.vr-r.vl)/cfg.tread;r.x+=v*Math.cos(r.th)*DT;r.y+=v*Math.sin(r.th)*DT;r.th+=w*DT;r.t+=DT;}
   // progress along the track: search a window ahead of the last index (handles the crossing)
   let bi=r.si,bd=1e18;for(let k=-10;k<120;k++){const j=r.si+k;if(j<0)continue;const p=TRK[j%TRK.length];const d=(p[0]-r.x)**2+(p[1]-r.y)**2;if(d<bd){bd=d;bi=j;}}
-  if(Math.sqrt(bd)<120){if(bi>r.si+2)r.lastProg=r.t;r.si=bi;}else r.state='out';r.s=r.si*2;
+  if(Math.sqrt(bd)<120){r.si=bi;if(r.si>(r.pm||0)+10){r.pm=r.si;r.lastProg=r.t;}}else r.state='out';r.s=r.si*2;
   if(r.t-(r.lastProg||0)>2)r.state='out';
   if(r.s>=GOAL_S)r.state='goal';if(r.t>60)r.state='out';
   if(r.tl.length===0||r.t-r.tl[r.tl.length-1][0]>=0.0099){r.trail.push([r.x,r.y,e===null?7:Math.abs(e)]);r.tl.push([r.t,e===null?null:e,r.cl,r.cr]);}
